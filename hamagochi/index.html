@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>나만의 픽셀 다마고치 룸</title>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.css">
+	<style>
+		* {
+			box-sizing: border-box;
+			user-select: none;
+		}
+
+		body {
+			background-color: #000000; 
+			font-family: 'DungGeunMo', sans-serif;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			min-height: 100vh;
+			margin: 0;
+			overflow: hidden; 
+		}
+
+		/* --- 브라우저 렌더링 깜빡임(Flicker) 원천 차단 --- */
+		.background-layer {
+			position: fixed;
+			top: 0; left: 0;
+			width: 100%; height: 100%;
+			background-size: cover;
+			background-position: center;
+			background-repeat: no-repeat;
+			pointer-events: none; 
+			background-color: #000000; 
+			transform: translateZ(0);
+			-webkit-transform: translateZ(0);
+			backface-visibility: hidden;
+			-webkit-backface-visibility: hidden;
+			will-change: opacity;
+		}
+
+		.bg1 { background-image: url('assets/embedded-01.jpg'); z-index: -3; opacity: 1; }
+		.bg2 { background-image: url('assets/embedded-02.jpg'); z-index: -2; opacity: 0; animation: fadeBg2 12s infinite; }
+		.bg3 { background-image: url('assets/embedded-03.jpg'); z-index: -1; opacity: 0; animation: fadeBg3 12s infinite; }
+
+		@keyframes fadeBg2 {
+			0%, 25% { opacity: 0; }
+			33.33%, 75% { opacity: 1; }
+			75.1%, 100% { opacity: 0; }
+		}
+
+		@keyframes fadeBg3 {
+			0%, 58.33% { opacity: 0; }
+			66.66%, 91.66% { opacity: 1; }
+			100% { opacity: 0; }
+		}
+
+		.game-wrapper {
+			width: 400px;
+			height: 680px; 
+			background-image: url('assets/embedded-04.png');
+			background-size: 100% 100%;
+			background-position: center;
+			background-repeat: no-repeat;
+			display: flex;
+			justify-content: center;
+			align-items: center; 
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); 
+		}
+
+		.game-container {
+			width: 360px;
+			height: 640px;
+			background-image: url('assets/embedded-05.jpg'); 
+			background-color: #ffffff;
+			background-size: cover;
+			background-position: center;
+			background-repeat: no-repeat;
+			transition: background-image 0.3s ease-in-out;
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+			padding: 12px;
+			overflow: hidden;
+		}
+
+		/* 👇 상태바를 도트 스타일로 변경 */
+		.status-bar {
+			display: grid;
+			grid-template-columns: repeat(4, 1fr);
+			gap: 8px;
+			padding: 10px 8px;
+			z-index: 10;
+			margin-top: 8px; /* 테두리가 깎인 만큼 공간 확보 */
+			background-color: #ffffff; /* 반투명 제거 */
+			
+			/* 서브픽셀 렌더링 방지를 위해 4px의 짝수 테두리 적용 */
+			border-left: 4px solid #4D2E23;
+			border-right: 4px solid #4D2E23;
+			border-top: none;
+			border-bottom: none;
+			border-radius: 0; 
+			position: relative;
+		}
+
+		/* 상태바 깎인 모서리 (상하단 테두리 역할) */
+		.status-bar::before {
+			content: '';
+			position: absolute;
+			top: -4px; 
+			bottom: -4px; 
+			left: -4px; 
+			right: -4px;
+			background: #ffffff;
+			border: 4px solid #4D2E23;
+			z-index: -1;
+		}
+
+		.status-item {
+			display: flex;
+			align-items: center;
+		}
+
+		.status-icon {
+			width: 18px;
+			height: 18px;
+			margin-right: 4px;
+			image-rendering: pixelated;
+		}
+
+		/* 내부 게이지바 색상도 완전한 검정 테두리로 수정하여 통일감 부여 */
+		.progress-bg {
+			flex-grow: 1;
+			height: 14px;
+			background-color: #2b2b2b;
+			border: 2px solid #4D2E23;
+			padding: 1px;
+			position: relative;
+		}
+
+		.progress-bar {
+			height: 100%;
+			width: 50%;
+			transition: width 0.3s steps(15); 
+			background-image: linear-gradient(to right, transparent 80%, #2b2b2b 80%);
+			background-size: 6px 100%;
+		}
+
+		.bar-mamma { background-color: #7bb85d; }
+		.bar-play { background-color: #e57373; }
+		.bar-walk { background-color: #4fc3f7; }
+		.bar-sleep { background-color: #ba68c8; }
+
+		.main-room {
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			z-index: 1;
+			padding-bottom: 0px;
+		}
+
+		.character-img {
+			width: 210px; 
+			height: auto;
+			margin-top: 30px; 
+			margin-bottom: 0;
+			image-rendering: pixelated;
+			object-fit: contain;
+			animation: none;
+		}
+
+		/* 완벽한 짝수(4px) 단위 도트 스타일 말풍선 */
+		.action-text {
+			margin-top: 15px;
+			margin-bottom: 0px;
+			transition: margin 0.2s ease-in-out; 
+			
+			font-size: 16px;
+			color: #000000; 
+			background: #ffffff; 
+			padding: 6px 16px;
+			
+			border-left: 4px solid #000000;
+			border-right: 4px solid #000000;
+			border-top: none;
+			border-bottom: none;
+			border-radius: 0; 
+			
+			min-height: 36px;
+			display: flex;
+			align-items: center;
+			position: relative; 
+			z-index: 2; 
+		}
+
+		.action-text::before {
+			content: '';
+			position: absolute;
+			top: -4px; 
+			bottom: -4px; 
+			left: -4px; 
+			right: -4px;
+			background: #ffffff;
+			border: 4px solid #000000;
+			z-index: -1;
+		}
+
+		.action-text::after {
+			content: '';
+			position: absolute;
+			bottom: -4px; 
+			left: 50%;
+			margin-left: -2px; 
+			width: 4px;
+			height: 4px;
+			background: #ffffff; 
+			
+			box-shadow:
+				-8px 0 0 #ffffff, -4px 0 0 #ffffff, 4px 0 0 #ffffff, 8px 0 0 #ffffff,
+				-12px 4px 0 #000000, -8px 4px 0 #ffffff, -4px 4px 0 #ffffff, 0 4px 0 #ffffff, 4px 4px 0 #ffffff, 8px 4px 0 #ffffff, 12px 4px 0 #000000,
+				-8px 8px 0 #000000, -4px 8px 0 #ffffff, 0 8px 0 #ffffff, 4px 8px 0 #ffffff, 8px 8px 0 #000000,
+				-4px 12px 0 #000000, 0 12px 0 #ffffff, 4px 12px 0 #000000,
+				0 16px 0 #000000;
+		}
+
+		.button-grid {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 8px;
+			z-index: 10;
+			width: 100%;
+		}
+
+		.btn {
+			height: 52px;
+			cursor: pointer;
+			transition: transform 0.05s;
+			background-color: transparent;
+			border: none;
+			box-shadow: none;
+			padding: 0;
+			background-size: contain;
+			background-position: center;
+			background-repeat: no-repeat;
+			font-size: 0;
+			color: transparent;
+		}
+
+		.btn:active {
+			transform: translateY(2px) scale(0.95);
+		}
+
+		.btn-mamma { background-image: url('assets/embedded-06.png'); }
+		.btn-play { background-image: url('assets/embedded-07.png'); }
+		.btn-walk { background-image: url('assets/embedded-08.png'); }
+		.btn-bath { background-image: url('assets/embedded-09.png'); }
+		.btn-heal { background-image: url('assets/embedded-10.png'); }
+		.btn-sleep { background-image: url('assets/embedded-11.png'); }
+	
+        /* 상단 간판: 게이지바보다 위에 배치 */
+        .game-wrapper { position: relative; overflow: visible; }
+        .hamagochi-sign {
+            position: absolute;
+            width: 400px;
+            height: auto;
+            left: 50%;
+            top: -154px;
+            transform: translateX(-50%);
+            z-index: 20;
+            pointer-events: none;
+            image-rendering: pixelated;
+        }
+
+/* 추가 기능: 프레임 안쪽 상단 좌우 픽셀 버튼과 팝업 */
+.feature-buttons{position:absolute;top:95px;left:9px;right:9px;display:flex;justify-content:space-between;z-index:35;pointer-events:none}
+.feature-side{display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.feature-btn{font-family:inherit;font-size:10px;font-weight:900;color:#352525;background:#fff5df;border:0;outline:0;box-shadow:inset 0 0 0 3px #352525,inset 0 0 0 6px #fffdf0,3px 3px 0 #967665;width:60px;height:60px;min-width:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0;box-sizing:border-box;line-height:1;position:relative;clip-path:inset(0)}
+.feature-btn .feature-pixel-icon{width:38px;height:38px;display:block;flex:none;object-fit:contain;image-rendering:pixelated}
+.feature-btn .feature-label{font-size:10px;letter-spacing:-.5px;white-space:nowrap;text-shadow:1px 1px #fff}
+.feature-btn:focus-visible{outline:3px solid #f6a3b9;outline-offset:3px}
+.feature-btn:active{transform:translate(2px,2px);box-shadow:inset 0 0 0 3px #352525,inset 0 0 0 6px #fffdf0,1px 1px 0 #967665}
+.feature-overlay{display:none;position:absolute;inset:0;z-index:100;align-items:center;justify-content:center;background:rgba(27,21,27,.60);padding:18px}
+.feature-overlay.open{display:flex}
+.feature-panel{width:100%;max-height:84%;overflow:auto;box-sizing:border-box;background:#fff9e9;border:5px solid #292019;box-shadow:7px 7px 0 #997f79;padding:16px 13px;color:#292019;font-family:inherit;font-size:13px;line-height:1.6}
+.feature-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:3px dashed #b4a18c;padding-bottom:9px;margin-bottom:12px}
+.feature-head strong{font-size:18px}.feature-close{font-size:19px;font-weight:900;border:3px solid #292019;background:#fff;cursor:pointer;width:32px;height:32px}
+.feature-panel h4{font-size:14px;margin:13px 0 6px}.feature-panel p{margin:7px 0}.feature-progress{height:17px;background:#e3d8c9;border:3px solid #292019;margin:8px 0}.feature-progress>div{height:100%;background:#f79db5;transition:width .2s}
+.feature-entry{padding:8px 6px;border-bottom:1px dashed #c5b8a7}.feature-muted{color:#817468;font-size:12px}.feature-check{color:#4b8962;font-weight:900}.feature-empty{padding:15px 4px;text-align:center;color:#817468}
+.feature-toast{position:absolute;left:50%;bottom:108px;transform:translateX(-50%);z-index:75;background:#fff9e9;border:3px solid #292019;box-shadow:3px 3px 0 #8b7065;padding:8px 12px;font-size:12px;font-weight:bold;max-width:80%;text-align:center;display:none;pointer-events:none}
+
+	</style>
+
+<style>
+.feature-section-heading{font-weight:900;margin:18px 0 8px;padding:8px 10px;background:#fff0d5;border:2px solid #5b3728;box-shadow:3px 3px 0 #bd8b63}
+.treasure-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.treasure-card{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 5px;background:#fff4db;border:3px solid #3c2922;box-shadow:3px 3px 0 #bb906a;color:#3c2922;font-size:12px}
+.treasure-card.locked{background:#ddd4c7;color:#85786d}
+.treasure-art{width:56px;height:56px;display:flex;align-items:center;justify-content:center}.treasure-art img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.treasure-card small{font-size:10px;line-height:1.4}
+</style>
+<style>
+
+/* Retro pixel-art popup skin */
+.feature-overlay{background:rgba(34,22,17,.66)}
+.feature-panel{
+  background:#fff4d9;color:#3d281f;border:0;
+  padding:19px 15px 17px;
+  box-shadow:inset 0 0 0 4px #3b261d,inset 0 0 0 8px #e7b984,inset 0 0 0 11px #fff9e8,8px 8px 0 #76513c;
+  clip-path:inset(0);
+  scrollbar-color:#c89970 #fff4d9;
+}
+.feature-head{border-bottom:4px solid #9a6e50;padding:3px 0 12px;margin-bottom:13px}
+.feature-head strong{color:#4d2e23;text-shadow:2px 2px 0 #f2cda3;letter-spacing:.3px}
+.feature-close{
+  flex:0 0 38px;width:38px;height:38px;padding:0;
+  color:#fff8e8;background:#d5a171;border:0;
+  box-shadow:inset 0 0 0 3px #68402b,inset 0 0 0 6px #efc598,3px 3px 0 #80533b;
+  clip-path:inset(0);
+  font-family:monospace;font-size:24px;line-height:38px;text-align:center;text-shadow:2px 2px 0 #8c583b;
+}
+.feature-close:hover{background:#e6b486}
+.feature-close:active{transform:translate(2px,2px);box-shadow:inset 0 0 0 3px #68402b,inset 0 0 0 6px #efc598,1px 1px 0 #80533b}
+.feature-close:focus-visible{outline:3px solid #e99668;outline-offset:3px}
+.feature-section-heading{background:#f9dfb5;border:3px solid #80563b;box-shadow:3px 3px 0 #c59a72}
+.feature-progress{border:3px solid #684631;background:#dfc3a3;box-shadow:2px 2px 0 #bd9775;height:19px}
+.feature-entry{border-bottom:2px dashed #c59c75}
+.treasure-card{border:3px solid #684631;box-shadow:3px 3px 0 #c59a72;background:#fff0d2}
+
+</style>
+
+<style>
+/* Popup corner alignment: identical pixel steps on all four corners.
+   Avoid inset-shadow and clipping mismatch caused by scrollbars. */
+.feature-panel{
+  position:relative;
+  border:4px solid #3b261d;
+  border-radius:0;
+  box-shadow:none;
+  clip-path:inset(0);
+  scrollbar-width:none;
+}
+.feature-panel::-webkit-scrollbar{display:none}
+.feature-panel::before{
+  content:'';position:sticky;display:block;z-index:0;pointer-events:none;
+  height:0;
+}
+/* Close icon: flat, same brown as the popup pixel border */
+.feature-close,
+.feature-close:hover,
+.feature-close:active {
+  color:#68402b;
+  text-shadow:none;
+  filter:none;
+}
+.feature-close:active { text-shadow:none; }
+</style>
+<style>.feature-head strong{display:flex;align-items:center;min-width:0;text-shadow:none!important}.feature-title-pixel{display:block;max-width:100%;width:auto;height:40px;object-fit:contain;object-position:left center;image-rendering:pixelated;filter:none!important;box-shadow:none!important}</style>
+<style>
+/* 반응형 화면: PC의 400×680 디자인은 그대로 두고 화면이 작을 때 전체 축소 */
+:root { --hamagochi-scale: 1; }
+html, body { width: 100%; height: 100%; }
+body { min-height: 100dvh; }
+.game-wrapper {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform-origin: center center;
+  transform: translate(-50%, -50%) scale(var(--hamagochi-scale));
+}
+@media (max-width: 600px) {
+  body { overflow: hidden; }
+}
+</style>
+</head>
+
+<body>
+	<div class="background-layer bg1"></div>
+	<div class="background-layer bg2"></div>
+	<div class="background-layer bg3"></div>
+
+	<div class="game-wrapper">
+        <img class="hamagochi-sign" src="assets/embedded-12.png" alt="hamagochi 간판">
+		<div class="game-container" id="game-bg">
+            <div class="feature-buttons" aria-label="추가 게임 기능"><div class="feature-side"><button class="feature-btn" type="button" title="친밀도" aria-label="친밀도" onclick="openFeature('affinity')"><img class="feature-pixel-icon" src="assets/embedded-13.png" alt="" aria-hidden="true"></button><button class="feature-btn" type="button" title="미션" aria-label="미션" onclick="openFeature('missions')"><img class="feature-pixel-icon" src="assets/embedded-14.png" alt="" aria-hidden="true"></button></div><div class="feature-side"><button class="feature-btn" type="button" title="도감" aria-label="도감" onclick="openFeature('collection')"><img class="feature-pixel-icon" src="assets/embedded-15.png" alt="" aria-hidden="true"></button><button class="feature-btn" type="button" title="이벤트" aria-label="이벤트" onclick="openFeature('events')"><img class="feature-pixel-icon" src="assets/embedded-16.png" alt="" aria-hidden="true"></button></div></div>
+            <div class="feature-toast" id="feature-toast" role="status"></div>
+            <div class="feature-overlay" id="feature-overlay" onclick="if(event.target===this)closeFeature()" role="dialog" aria-modal="true" aria-label="게임 기능 팝업">
+                <div class="feature-panel"><div class="feature-head"><strong id="feature-title"></strong><button class="feature-close" onclick="closeFeature()" aria-label="닫기">×</button></div><div id="feature-content"></div></div>
+            </div>
+
+			<div class="status-bar">
+				<div class="status-item">
+					<img src="assets/embedded-17.png" class="status-icon" alt="맘마">
+					<div class="progress-bg"><div id="bar-mamma" class="progress-bar bar-mamma"></div></div>
+				</div>
+				<div class="status-item">
+					<img src="assets/embedded-18.png" class="status-icon" alt="놀기">
+					<div class="progress-bg"><div id="bar-play" class="progress-bar bar-play"></div></div>
+				</div>
+				<div class="status-item">
+					<img src="assets/embedded-19.png" class="status-icon" alt="산책">
+					<div class="progress-bg"><div id="bar-walk" class="progress-bar bar-walk"></div></div>
+				</div>
+				<div class="status-item">
+					<img src="assets/embedded-20.png" class="status-icon" alt="수면">
+					<div class="progress-bg"><div id="bar-sleep" class="progress-bar bar-sleep"></div></div>
+				</div>
+			</div>
+
+			<div class="main-room">
+				<div class="action-text" id="log-text">무엇을 할까?</div>
+				<img src="assets/embedded-21.gif" id="pet" class="character-img" alt="강아지">
+			</div>
+
+			<div class="button-grid">
+				<button class="btn btn-mamma" onclick="doAction('mamma')">맘마</button>
+				<button class="btn btn-play" onclick="doAction('play')">놀기</button>
+				<button class="btn btn-walk" onclick="doAction('walk')">산책</button>
+				<button class="btn btn-bath" onclick="doAction('bath')">목욕</button>
+				<button class="btn btn-heal" onclick="doAction('heal')">치료</button>
+				<button class="btn btn-sleep" onclick="doAction('sleep')">수면</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+        const SAVE_KEY = 'hamagochi_features_v1';
+        const stats = { mamma: 60, play: 40, walk: 70, sleep: 30 };
+        const actionNames = {mamma:'맘마',play:'놀기',walk:'산책',bath:'목욕',heal:'치료',sleep:'수면'};
+        const treasureLockedIcon='assets/embedded-22.png';
+        const treasureDefs=[{id:'ribbon',name:'분홍 리본',icon:'assets/embedded-23.png',desc:'산책길에서 발견한 예쁜 리본'},{id:'star',name:'새의 깃털',icon:'assets/embedded-24.png',desc:'작은새가 떨어트린 깃털'},{id:'bone',name:'황금 뼈다귀',icon:'assets/embedded-25.png',desc:'강아지가 찾은 특별한 뼈다귀'},{id:'ball',name:'알록달록 공',icon:'assets/embedded-26.png',desc:'풀숲에서 찾은 장난감 공'},{id:'gem',name:'파란 보석',icon:'assets/embedded-27.png',desc:'빛나는 희귀 보석'},{id:'clover',name:'네잎클로버',icon:'assets/embedded-28.png',desc:'행운을 가져오는 클로버'}];
+        const missionDefs = [{id:'mamma',label:'맘마 3번 주기',target:3},{id:'walk',label:'산책 2번 하기',target:2},{id:'play',label:'놀기 2번 하기',target:2}];
+        const todayKey = () => {const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+        const newProgress = () => ({lastDecayAt:Date.now(),affinity:0,totalActions:0,counts:{},history:[],events:[],day:todayKey(),daily:{},rewarded:[],treasures:{}});
+        let progress = newProgress();
+        try {const saved=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(saved && saved.progress){progress={...newProgress(),...saved.progress};progress.treasures=progress.treasures||{};Object.assign(stats,saved.stats||{});}}catch(e){}
+        // 맘마·놀기·산책·수면 게이지는 30초마다 5%씩 감소합니다.
+        const DECAY_MS = 30 * 1000;
+        function applyTimeDecay(){
+            const now = Date.now();
+            const last = Number(progress.lastDecayAt) || now;
+            if(now < last){progress.lastDecayAt = now;return;}
+            const steps = Math.floor((now - last) / DECAY_MS);
+            if(steps <= 0)return;
+            for(const key of ['mamma','play','walk','sleep']){
+                stats[key] = Math.max(0, Math.min(100, Number(stats[key]) || 0) - steps * 5);
+            }
+            progress.lastDecayAt = last + steps * DECAY_MS;
+            updateDisplay();
+            saveGame();
+        }
+        function syncDay(){if(progress.day!==todayKey()){progress.day=todayKey();progress.daily={};progress.rewarded=[];saveGame();}}
+        function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({stats,progress}));}catch(e){}}
+        let toastTimer;
+        function cleanNoticeText(message){
+            return String(message??'').replace(/data:image\/[a-zA-Z0-9.+-]+;base64,[a-zA-Z0-9+/=]+/g,'').replace(/data:image\/[^\s]+/g,'').replace(/\s{2,}/g,' ').trim();
+        }
+        function featureToast(message){const el=document.getElementById('feature-toast');el.textContent=cleanNoticeText(message);el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',3500);}
+        function escapeText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+        function onPetAction(type){
+            syncDay();progress.totalActions++;progress.counts[type]=(progress.counts[type]||0)+1;progress.daily[type]=(progress.daily[type]||0)+1;
+            progress.affinity=Math.min(100,progress.affinity+2);
+            progress.history.unshift({type,time:Date.now()});progress.history=progress.history.slice(0,60);
+            for(const m of missionDefs){if(progress.daily[m.id]>=m.target && !progress.rewarded.includes(m.id)){progress.rewarded.push(m.id);progress.affinity=Math.min(100,progress.affinity+5);featureToast('🎁 일일 미션 완료! 친밀도 +5');}}
+            if(Math.random()<0.16){
+                const choices=[{text:'산책길에서 반짝이는 리본을 발견했어요! 🎀',bonus:3},{text:'강아지가 꼬리를 흔들며 애교를 부려요! 💕',bonus:4},{text:'오늘은 기분 좋은 행운의 날이에요! ⭐',bonus:2},{text:'작은 선물을 발견했어요! 🎁',bonus:5}];
+                const item=choices[Math.floor(Math.random()*choices.length)];progress.affinity=Math.min(100,progress.affinity+item.bonus);const found=treasureDefs[Math.floor(Math.random()*treasureDefs.length)];
+                progress.treasures[found.id]=(progress.treasures[found.id]||0)+1;
+                progress.events.unshift({text:item.text+' '+found.name+' 획득!',bonus:item.bonus,time:Date.now()});progress.events=progress.events.slice(0,30);featureToast(found.name+' 발견! 친밀도 +'+item.bonus);
+            }
+            saveGame();
+        }
+        function openFeature(name){
+            if(Array.isArray(progress.events)){for(const event of progress.events){event.text=cleanNoticeText(event.text);}}
+            syncDay();const titleImages={"affinity":"assets/embedded-29.png","collection":"assets/embedded-30.png","missions":"assets/embedded-31.png","events":"assets/embedded-32.png"};
+            const titleEl=document.getElementById("feature-title");titleEl.textContent="";if(titleImages[name]){const titleImg=document.createElement("img");titleImg.src=titleImages[name];titleImg.alt={"affinity": "친밀도", "collection": "하늬의 보물", "missions": "오늘의 미션", "events": "랜덤 이벤트"}[name];titleImg.className="feature-title-pixel";titleEl.appendChild(titleImg);}
+            const el=document.getElementById('feature-content');let html='';
+            if(name==='affinity'){
+                const v=progress.affinity;const level=v>=80?'최고의 단짝 🥰':v>=50?'친한 친구 💞':v>=20?'친해지는 중 😊':'알아가는 중 🐾';
+                html=`<p><b>${level}</b></p><div class="feature-progress"><div style="width:${v}%"></div></div><p><b>${v} / 100</b></p><p class="feature-muted">돌보기 +2 · 미션 완료 +5 · 랜덤 이벤트 보너스</p><p>함께한 돌봄: <b>${progress.totalActions}회</b></p><div class="feature-section-heading"><img src="assets/embedded-33.png" alt="" style="width:20px;height:20px;image-rendering:pixelated;vertical-align:-4px;margin-right:5px;" />행동 도감</div>${Object.keys(actionNames).map(k=>`<div class="feature-entry">${(progress.counts[k]||0)>0?'🐾':'🔒'} <b>${actionNames[k]}</b> <span class="feature-muted">${progress.counts[k]||0}회</span></div>`).join('')}<p class="feature-muted">발견한 이벤트 ${progress.events.length}개 · 누적 돌봄 ${progress.totalActions}회</p>`;
+            }else if(name==='collection'){
+                const owned=treasureDefs.filter(t=>(progress.treasures[t.id]||0)>0).length;
+                html=`<p class="feature-muted">산책하고 돌보다 보면 강아지가 보물을 찾아와요!</p><p><b>발견한 보물 ${owned} / ${treasureDefs.length}종</b></p><div class="treasure-grid">`+treasureDefs.map(t=>{const count=progress.treasures[t.id]||0;return `<div class="treasure-card ${count?'':'locked'}"><div class="treasure-art"><img src="${count?t.icon:treasureLockedIcon}" alt="${count?t.name:'미발견 보물'}"></div><b>${count?t.name:'미발견'}</b><span>${count?'× '+count:'???'}</span><small>${count?t.desc:'아직 찾지 못했어요'}</small></div>`}).join('')+'</div>';
+            }else if(name==='missions'){
+                html='<p class="feature-muted">매일 자정에 새로운 미션이 시작돼요. 완료 시 친밀도 +5!</p>'+missionDefs.map(m=>{const n=Math.min(m.target,progress.daily[m.id]||0),done=progress.rewarded.includes(m.id);return `<div class="feature-entry">${done?'<span class="feature-check">✓ 완료</span>':'□ 진행 중'} <b>${m.label}</b><div class="feature-progress"><div style="width:${100*n/m.target}%"></div></div><span class="feature-muted">${n} / ${m.target}</span></div>`}).join('');
+                html+=`<p>오늘 완료한 미션: <b>${progress.rewarded.length} / ${missionDefs.length}</b></p>`;
+            }else if(name==='events'){
+                html='<p class="feature-muted">돌볼 때마다 가끔 특별한 일이 일어나요.</p>'+(progress.events.length?progress.events.map(e=>`<div class="feature-entry">${escapeText(cleanNoticeText(e.text))}<div class="feature-muted">친밀도 +${e.bonus} · ${new Date(e.time).toLocaleString('ko-KR')}</div></div>`).join(''):'<div class="feature-empty">아직 발견한 이벤트가 없어요.<br>강아지를 돌보며 기다려보세요! 🐶</div>');
+            }
+            el.innerHTML=html;document.getElementById('feature-overlay').classList.add('open');
+        }
+        function closeFeature(){document.getElementById('feature-overlay').classList.remove('open');}
+        document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFeature();});
+        syncDay();
+
+		let actionTimer;
+		const defaultPetImage = document.getElementById('pet').src;
+
+		function updateDisplay() {
+			document.getElementById('bar-mamma').style.width = stats.mamma + '%';
+			document.getElementById('bar-play').style.width = stats.play + '%';
+			document.getElementById('bar-walk').style.width = stats.walk + '%';
+			document.getElementById('bar-sleep').style.width = stats.sleep + '%';
+		}
+
+		function doAction(type) {
+			const log = document.getElementById('log-text');
+			const pet = document.getElementById('pet');
+			const bg = document.getElementById('game-bg');
+
+			clearTimeout(actionTimer);
+			
+			pet.style.width = "210px";
+			pet.style.marginTop = "30px";
+			pet.style.marginBottom = "0";
+			
+			log.style.marginTop = "15px";
+			log.style.marginBottom = "0px";
+
+			if (type === 'mamma') {
+				stats.mamma = Math.min(100, stats.mamma + 15);
+				log.innerText = "냠냠! 맘마를 먹어요 🍖";
+				pet.src = "assets/embedded-34.gif"; 
+				pet.style.width = "230px";
+				pet.style.marginBottom = "180px";
+				bg.style.backgroundImage = "url('assets/embedded-35.jpg')";
+				log.style.marginTop = "80px";
+				log.style.marginBottom = "0px";
+
+			} else if (type === 'play') {
+				stats.play = Math.min(100, stats.play + 20);
+				log.innerText = "야호! 신나게 놀아요 🎾";
+				pet.src = "assets/embedded-36.gif";
+				pet.style.width = "280px";
+				pet.style.marginTop = "0px";
+				bg.style.backgroundImage = "url('assets/embedded-37.jpg')";
+				log.style.marginTop = "80px";
+				log.style.marginBottom = "10px";
+
+			} else if (type === 'walk') {
+				stats.walk = Math.min(100, stats.walk + 15);
+				log.innerText = "킁킁! 산책을 가요 🌳";
+				pet.src = "assets/embedded-38.gif";
+				pet.style.width = "260px";
+				pet.style.marginTop = "30px";
+				bg.style.backgroundImage = "url('assets/embedded-39.jpg')";
+				log.style.marginTop = "100px";
+				log.style.marginBottom = "-10px";
+
+			} else if (type === 'bath') {
+				stats.walk = Math.min(100, stats.walk + 20);
+				log.innerText = "뽀드득 깨끗하게~🛁";
+				pet.src = "assets/embedded-40.gif";
+				pet.style.width = "360px";
+				pet.style.marginTop = "100px";
+				bg.style.backgroundImage = "url('assets/embedded-41.jpg')";
+				log.style.marginTop = "100px";
+				log.style.marginBottom = "-60px";
+
+			} else if (type === 'heal') {
+				stats.sleep = Math.min(100, stats.sleep + 25);
+				log.innerText = "치료를 받아 건강해져요 🚑";
+				pet.src = "assets/embedded-42.gif";
+				pet.style.width = "220px";
+				pet.style.marginBottom = "100px";
+				bg.style.backgroundImage = "url('assets/embedded-43.jpg')";
+				log.style.marginTop = "80px";
+				log.style.marginBottom = "10px";
+
+			} else if (type === 'sleep') {
+				stats.sleep = Math.min(100, stats.sleep + 25);
+				log.innerText = "쿨쿨... 꿀잠을 자요 🌙";
+				pet.src = "assets/embedded-44.gif"; 
+				pet.style.width = "200px";
+				pet.style.marginTop = "90px";
+				bg.style.backgroundImage = "url('assets/embedded-45.jpg')";
+				log.style.marginTop = "160px";
+				log.style.marginBottom = "-100px";
+			}
+
+			actionTimer = setTimeout(() => {
+                pet.src = defaultPetImage;
+				pet.style.width = "210px";
+				pet.style.marginTop = "30px";
+				pet.style.marginBottom = "0";
+				bg.style.backgroundImage = "";
+				log.innerText = "무엇을 할까?";
+				
+				log.style.marginTop = "15px";
+				log.style.marginBottom = "0px";
+			
+            }, 20000);
+
+            // 애니메이션 복귀 예약을 먼저 완료한 뒤 게임 기록을 갱신합니다.
+            try {
+                onPetAction(type);
+            } catch (error) {
+                console.error('게임 기록 갱신 오류:', error);
+            }
+            updateDisplay();
+		}
+
+		
+		updateDisplay();
+        applyTimeDecay();
+        setInterval(applyTimeDecay, 1000);
+        window.addEventListener('pagehide',saveGame);
+	</script>
+
+<script>
+/* 게임 데이터/동작은 변경하지 않고 표시 크기만 화면에 맞게 조정 */
+(function () {
+  function fitHamagochi() {
+    const w = document.documentElement.clientWidth;
+    const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const scale = Math.min(1, (w - 12) / 400, (h - 12) / 680);
+    document.documentElement.style.setProperty('--hamagochi-scale', String(Math.max(0.1, scale)));
+  }
+  fitHamagochi();
+  window.addEventListener('resize', fitHamagochi);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fitHamagochi);
+})();
+</script>
+</body>
+
+</html>
