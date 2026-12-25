@@ -1,0 +1,18 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DREAM WAY HOME 3D — 하늬의 꿈속 까까 여행</title><body style="margin:0;display:grid;place-items:center;height:100dvh;background:#fff5eb;color:#68402b;font:bold 16px sans-serif"><div id="progress">하늬의 꿈속 까까 여행 🐾</div><script>
+(async()=>{
+const el=document.getElementById('progress');
+try{
+let n=0;
+const chunks=await Promise.all(Array.from({length:23},async(_,i)=>{
+ const r=await fetch('./game-'+i+'.bin');
+ if(!r.ok)throw Error();
+ const b=await r.arrayBuffer();
+ if(b.byteLength!==(i===22?325009:750000))throw Error();
+ el.textContent='하늬의 꿈속 까까 여행 🐾 '+Math.round(++n/23*100)+'%';
+ return b;
+}));
+const html=await new Blob(chunks).text();
+document.open();document.write(html);document.close();
+}catch(e){el.textContent='게임을 불러오지 못했어요. 눌러서 다시 시도해 주세요.';el.onclick=()=>location.reload()}
+})();
+</script></body></html>
