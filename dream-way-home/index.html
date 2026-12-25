@@ -4,10 +4,10 @@ const el=document.getElementById('progress');
 try{
 let n=0;
 const chunks=await Promise.all(Array.from({length:23},async(_,i)=>{
- const r=await fetch('./game-'+i+'.bin?v=db3f7b23');
+ const r=await fetch('./game-'+i+'.bin?v=eb2f7fe1');
  if(!r.ok)throw Error();
  const b=await r.arrayBuffer();
- if(b.byteLength!==(i===22?331500:750000))throw Error();
+ if(b.byteLength!==(i===22?331734:750000))throw Error();
  el.textContent='하늬의 꿈속 까까 여행 🐾 '+Math.round(++n/23*100)+'%';
  return b;
 }));
