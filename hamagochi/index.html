@@ -23,10 +23,10 @@ while(next<54){
 const i=next++;
 for(let attempt=0;attempt<3;attempt++){
 try{
-const r=await fetch('./game-'+i+'.bin?v=4df9f56a',{cache:attempt?'reload':'default'});
+const r=await fetch('./game-'+i+([8,52].includes(i)?'-r2.bin':'.bin?v=4df9f56a'),{cache:attempt?'reload':'default'});
 if(!r.ok)throw Error();
 const b=await r.arrayBuffer();
-if(b.byteLength!==(i===53?286996:750000))throw Error();
+if(b.byteLength!==(i===53?286996:i===8?750474:750000))throw Error();
 parts[i]=b;break;
 }catch(e){if(attempt===2)throw e}
 }
