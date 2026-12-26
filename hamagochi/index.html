@@ -10,13 +10,13 @@
 <meta property="og:image" content="https://dg0226.github.io/hamagochi/share-4df9.jpg">
 <meta property="og:image:width" content="1100">
 <meta property="og:image:height" content="550">
-</head><body style="margin:0;display:grid;place-items:center;height:100dvh;background:white;color:#68402b;font:bold 16px sans-serif">
-<div style="text-align:center"><img src="./share-4df9.jpg" style="width:min(76vw,360px)" alt="하마고치"><div id="progress" role="status">0%</div></div>
+<style>#start-loading{position:fixed;inset:0;z-index:2147483647;background:#000 url("./loading-desktop-4df9.gif") center/cover no-repeat;transition:opacity .35s;pointer-events:auto}@media (max-width:767px), (orientation:portrait){#start-loading{background-image:url("./loading-mobile-4df9.gif")}}</style></head><body style="margin:0;background:#000"><div id="start-loading" role="status" aria-label="로딩 중"></div>
 <script>
+const started=performance.now();
 (async()=>{
-const el=document.getElementById('progress');
+const el=document.getElementById('start-loading');
 try{
-let next=0,done=0;
+let next=0;
 const parts=new Array(54);
 await Promise.all(Array.from({length:6},async()=>{
 while(next<54){
@@ -30,12 +30,16 @@ if(b.byteLength!==(i===53?286996:750000))throw Error();
 parts[i]=b;break;
 }catch(e){if(attempt===2)throw e}
 }
-el.textContent=Math.round(++done/54*100)+'%';
+
 }
 }));
 const html=await new Blob(parts).text();
 parts.length=0;
-document.open();document.write(html);document.close();
-}catch(e){el.innerHTML='<button type="button">게임 다시 불러오기</button>';el.onclick=()=>location.reload()}
+const start=html.indexOf('<style>#start-loading');
+const end=html.indexOf('</style>',start)+8;
+if(start<0||end<8)throw Error();
+const game=html.slice(0,start)+'<style>#start-loading{position:fixed;inset:0;z-index:2147483647;background:#000 url("./loading-desktop-4df9.gif") center/cover no-repeat;transition:opacity .35s;pointer-events:auto}@media (max-width:767px), (orientation:portrait){#start-loading{background-image:url("./loading-mobile-4df9.gif")}}</style>'+html.slice(end).replace('window.__loadingStart=performance.now();','window.__loadingStart='+started+';');
+document.open();document.write(game);document.close();
+}catch(e){el.style.cssText='display:grid;place-items:center';el.innerHTML='<button type="button">게임 다시 불러오기</button>';el.onclick=()=>location.reload()}
 })();
 </script></body></html>
