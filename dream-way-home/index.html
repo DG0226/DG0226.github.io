@@ -23,7 +23,7 @@ try{
 const chunks=await Promise.all(Array.from({length:23},async(_,i)=>{
  for(let attempt=0;attempt<3;attempt++){
   try{
-   const r=await fetch(i===13?'./game-13-cotton.bin':'./game-'+i+'.bin?v=eb2f7fe1',{cache:attempt?'reload':'default'});
+   const r=await fetch(i===13?'./game-13-cotton.bin':'./game-'+i+'.bin?v=4e2c33c0',{cache:attempt?'reload':'default'});
    if(!r.ok)throw Error();
    const b=await r.arrayBuffer();
    if(b.byteLength!==(i===22?331734:i===13?750012:750000))throw Error();
