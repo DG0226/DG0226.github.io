@@ -23,10 +23,10 @@ while(next<54){
 const i=next++;
 for(let attempt=0;attempt<3;attempt++){
 try{
-const r=await fetch('./game-'+i+([8,52].includes(i)?'-r2.bin':'.bin?v=4df9f56a'),{cache:attempt?'reload':'default'});
+const r=await fetch(["game-0.bin", "game-1.bin", "game-2.bin", "game-3.bin", "game-4.bin", "game-5.bin", "game-6.bin", "game-7.bin", "game-8-r2.bin", "game-9.bin", "game-10.bin", "game-11.bin", "game-12.bin", "game-13.bin", "game-14.bin", "game-15.bin", "game-16.bin", "game-17.bin", "game-18.bin", "game-19.bin", "game-20.bin", "game-21.bin", "game-22.bin", "game-23.bin", "game-24.bin", "game-25.bin", "game-26.bin", "game-27.bin", "game-28.bin", "game-29.bin", "game-30.bin", "game-31.bin", "game-32.bin", "game-33.bin", "game-34.bin", "game-35.bin", "game-36.bin", "game-37.bin", "game-38.bin", "game-39.bin", "game-40.bin", "game-41.bin", "game-42.bin", "game-43.bin", "game-44.bin", "game-45.bin", "game-46.bin", "game-47.bin", "game-48.bin", "game-49.bin", "game-50.bin", "game-51.bin", "game-52-r2.bin", "game-53.bin"][i]+'?v=dg1228',{cache:attempt?'reload':'default'});
 if(!r.ok)throw Error();
 const b=await r.arrayBuffer();
-if(b.byteLength!==(i===53?286996:i===8?750474:750000))throw Error();
+if(b.byteLength!==[750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750474, 750000, 750000, 750000, 749088, 749982, 750000, 750000, 750000, 750000, 750000, 749311, 750000, 750000, 749563, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 748657, 749980, 750000, 750000, 749951, 749932, 749981, 749932, 749951, 750000, 750000, 750000, 750000, 750000, 750000, 749981, 749951, 749898, 286396][i])throw Error();
 parts[i]=b;break;
 }catch(e){if(attempt===2)throw e}
 }

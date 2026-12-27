@@ -23,10 +23,10 @@ try{
 const chunks=await Promise.all(Array.from({length:23},async(_,i)=>{
  for(let attempt=0;attempt<3;attempt++){
   try{
-   const r=await fetch(i===13?'./game-13-cotton.bin':'./game-'+i+'.bin?v=4e2c33c0',{cache:attempt?'reload':'default'});
+   const r=await fetch(["game-0.bin", "game-1.bin", "game-2.bin", "game-3.bin", "game-4.bin", "game-5.bin", "game-6.bin", "game-7.bin", "game-8.bin", "game-9.bin", "game-10.bin", "game-11.bin", "game-12.bin", "game-13-cotton.bin", "game-14.bin", "game-15.bin", "game-16.bin", "game-17.bin", "game-18.bin", "game-19.bin", "game-20.bin", "game-21.bin", "game-22.bin"][i]+'?v=dg1228',{cache:attempt?'reload':'default'});
    if(!r.ok)throw Error();
    const b=await r.arrayBuffer();
-   if(b.byteLength!==(i===22?331734:i===13?750012:750000))throw Error();
+   if(b.byteLength!==[750000, 750000, 750000, 749996, 749996, 746932, 750000, 750000, 750000, 750000, 745198, 750000, 750000, 747185, 747412, 750000, 750000, 750000, 750000, 749579, 712463, 772520, 331734][i])throw Error();
    return b;
   }catch(err){if(attempt===2)throw err}
  }
