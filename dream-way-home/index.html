@@ -23,10 +23,10 @@ try{
 const chunks=await Promise.all(Array.from({length:23},async(_,i)=>{
  for(let attempt=0;attempt<3;attempt++){
   try{
-   const r=await fetch(["game-0.bin", "game-1.bin", "game-2.bin", "game-3.bin", "game-4.bin", "game-5.bin", "game-6.bin", "game-7.bin", "game-8.bin", "game-9.bin", "game-10.bin", "game-11.bin", "game-12.bin", "game-13-cotton.bin", "game-14.bin", "game-15.bin", "game-16.bin", "game-17.bin", "game-18.bin", "game-19.bin", "game-20.bin", "game-21.bin", "game-22.bin"][i]+'?v=dg1228',{cache:attempt?'reload':'default'});
+   const r=await fetch(["game-0.bin", "game-1.bin", "game-2.bin", "game-3.bin", "game-4.bin", "game-5.bin", "game-6.bin", "game-7.bin", "game-8.bin", "game-9.bin", "game-10.bin", "game-11.bin", "game-12.bin", "game-13-cotton.bin", "game-14.bin", "game-15.bin", "game-16.bin", "game-17.bin", "game-18.bin", "game-19.bin", "game-20.bin", "game-21.bin", "game-22.bin"][i]+'?v=25322b2c47',{cache:attempt?'reload':'default'});
    if(!r.ok)throw Error();
    const b=await r.arrayBuffer();
-   if(b.byteLength!==[750000, 750000, 750000, 749996, 749996, 746932, 750000, 750000, 750000, 750000, 745198, 750000, 750000, 747185, 747412, 750000, 750000, 750000, 750000, 749579, 712463, 772520, 331734][i])throw Error();
+   if(b.byteLength!==[750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 1030046][i])throw Error();
    return b;
   }catch(err){if(attempt===2)throw err}
  }
@@ -35,7 +35,7 @@ const html=await new Blob(chunks).text();
 chunks.length=0;
 // Keep the original animated splash mounted until the game's third frame.
 const game=new DOMParser().parseFromString(html,'text/html');
-if(!game.querySelector('.shell')||game.scripts.length!==2)throw Error('Incomplete game');
+if(!game.querySelector('.shell')||game.scripts.length!==3)throw Error('Incomplete game');
 for(const node of game.head.querySelectorAll('style,link'))document.head.append(node);
 document.getElementById('initial-style').remove();
 loader.remove();
@@ -43,7 +43,7 @@ for(const node of Array.from(game.body.children)){
  if(node.id==='bootSplash')continue;
  if(node.tagName==='SCRIPT'){
   const script=document.createElement('script');
-  script.textContent=node.textContent;
+  if(node.id)script.id=node.id;script.textContent=node.textContent;
   document.body.append(script);
  }else document.body.append(node);
 }
