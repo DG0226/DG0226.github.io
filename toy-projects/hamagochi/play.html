@@ -1,4 +1,24 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>나만의 픽셀 다마고치 룸</title><body style="margin:0;display:grid;place-content:center;min-height:100svh;font:16px system-ui;color:#334155;background:#f8fafc;text-align:center"><main><strong>나만의 픽셀 다마고치 룸</strong><p id="msg" role="status">불러오는 중…</p><progress style="accent-color:#6756ce"></progress></main><script>
-(async()=>{const msg=document.querySelector('#msg'),meter=document.querySelector('progress'),parts=["play.html-ba35e266-0.bin", "play.html-ba35e266-1.bin", "play.html-ba35e266-2.bin", "play.html-ba35e266-3.bin"];meter.max=parts.length;meter.value=0;
-try{const buffers=await Promise.all(parts.map(async path=>{const r=await fetch(path);if(!r.ok)throw Error(path);const b=await r.arrayBuffer();meter.value++;return b}));const blob=new Blob(buffers);if(blob.size!==30222715)throw Error("size");
-const html=await new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).text();document.open();document.write(html);document.close();}catch(e){msg.textContent="파일을 열 수 없어요. 최신 브라우저에서 다시 시도해 주세요.";meter.remove();console.error(e)}})()</script></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>나만의 픽셀 다마고치 룸</title><style>#start-loading{position:fixed;inset:0;z-index:2147483647;background:#5bb6f2 url("./loading-desktop.gif") center/cover no-repeat;transition:opacity .35s;pointer-events:auto}@media (max-width:767px), (orientation:portrait){#start-loading{background-image:url("./loading-mobile.gif")}}</style></head><body style="margin:0;background:#5bb6f2"><div id="start-loading" role="status" aria-label="로딩 중"></div><script>
+(async()=>{
+const t0=performance.now();
+try{
+const parts=[["play.html-ba35e266-0.bin", 7800000], ["play.html-ba35e266-1.bin", 7800000], ["play.html-ba35e266-2.bin", 7800000], ["play.html-ba35e266-3.bin", 6822715]];
+const chunks=await Promise.all(parts.map(async([path,size])=>{
+ for(let attempt=0;;attempt++){
+  try{
+   const r=await fetch(path,{cache:attempt?'reload':'default'});
+   if(!r.ok)throw Error(path);
+   const b=await r.arrayBuffer();
+   if(b.byteLength!==size)throw Error('size');
+   return b;
+  }catch(err){if(attempt===2)throw err}
+ }
+}));
+let html=await new Response(new Blob(chunks).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+const a=html.indexOf('<style>#start-loading'),b=html.indexOf('</style>',a)+8;
+if(a<0||b<8)throw Error('splash');
+html=html.slice(0,a)+"<style>#start-loading{position:fixed;inset:0;z-index:2147483647;background:#5bb6f2 url(\"./loading-desktop.gif\") center/cover no-repeat;transition:opacity .35s;pointer-events:auto}@media (max-width:767px), (orientation:portrait){#start-loading{background-image:url(\"./loading-mobile.gif\")}}<\/style>"+html.slice(b).replace('window.__loadingStart=performance.now();','window.__loadingStart='+t0+';');
+document.open();document.write(html);document.close();
+}catch(err){console.error(err);const el=document.getElementById('start-loading');el.style.display='grid';el.style.placeItems='center';el.innerHTML='<button type="button" style="font-size:18px;padding:14px 22px">게임 다시 불러오기</button>';el.onclick=()=>location.reload()}
+})();
+</script></body></html>
