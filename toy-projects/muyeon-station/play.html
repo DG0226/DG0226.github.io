@@ -195,7 +195,7 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}input[type=range]
 #aw .gl{width:100vmin;height:100vmin;border-radius:50%;opacity:0;background:radial-gradient(#fffbe6 0,#ffe7a0e0 24%,#ffc45a70 46%,#ff9d2e00 70%)}
 #aw img{position:absolute;left:50%;top:50%;width:auto;max-width:none}
 #card.am img{object-fit:contain;aspect-ratio:3/4;max-height:min(52vh,300px);box-shadow:none;filter:drop-shadow(0 4px 8px #3a1c0899)}
-@media(pointer:coarse){#am{right:26px;bottom:170px;width:84px;height:112px}#am i{width:250px;height:250px;margin:-125px}}
+@media(pointer:coarse){#am{right:26px;bottom:170px;width:67px;height:90px}#am i{width:200px;height:200px;margin:-100px}}
 #card .ag{display:none}#card.am .ag{display:block;position:absolute;z-index:-1;width:0;height:0;pointer-events:none;text-decoration:none}
 #card.am .ag i{position:absolute;left:0;top:0;border-radius:50%}
 #card.am .ag i{width:calc(var(--h)*1.75);height:calc(var(--h)*1.75);margin:calc(var(--h)*-.875);background:radial-gradient(#fffdf0 0 22%,#ffe98fe0 40%,#ffc24a80 56%,#ffa52a00 71%);animation:agP 1.9s ease-in-out infinite}
@@ -2312,7 +2312,7 @@ function amFrame(dt){if(G.aw&&/play|ward/.test(G.mode))amTick(dt);else if(G.aw&&
  if(O.amI)O.amI.visible=G.am<0&&!G.other&&G.mode!='menu'&&G.mode!='ending';
  const b=$('am'),w=G.am>0&&G.mode=='play'&&$('card').hidden?amWho():null;if(b.hidden==!!w)b.hidden=!w;if(!w){if(G.amo){G.amo=0;b.classList.remove('on')}return}
  if(touch){const q=$('tb').getBoundingClientRect();if(q.height&&q.top!=G.amy){G.amy=q.top;b.style.bottom=innerHeight-q.top+14+'px'}}
- {const c=b.children[1];spark(c,touch?260:340);if(!G.amo)c.p=[];sparks(c,dt,{rate:80,rx:.13,ry:.18,v:.42,z:1.05})}
+ {const c=b.children[1];spark(c,touch?208:340);if(!G.amo)c.p=[];sparks(c,dt,{rate:80,rx:.13,ry:.18,v:.42,z:1.05})}
  if(!G.amo){G.amo=w;b.classList.add('on');b.classList.toggle('calm',!!opt.calm);A.o('sine',1568,1560,.1,.004,.9,{wet:1.6});A.o('sine',2093,2085,.07,.004,.8,{at:.12,wet:1.6});if(!G.ams){G.ams=1;G.amn=.9}}
  if(w){G.amr=(G.amr||0)-dt;if(G.amr<0){G.amr=.8;A.o('sine',2093,2088,.035,.004,.5,{wet:1.4})}if(G.amn>0&&(G.amn-=dt)<=0)sub('부적이 떨린다. '+AK(),3)}}
 
