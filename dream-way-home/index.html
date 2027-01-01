@@ -23,13 +23,13 @@ body:not(.booting) #bootSplash{opacity:0;pointer-events:none}
 const loader=document.currentScript;
 const splash=document.getElementById('bootSplash');
 try{
-const chunks=await Promise.all(Array.from({length:23},async(_,i)=>{
+const chunks=await Promise.all(Array.from({length:24},async(_,i)=>{
  for(let attempt=0;attempt<3;attempt++){
   try{
-   const r=await fetch(["game-0.bin", "game-1.bin", "game-2.bin", "game-3.bin", "game-4.bin", "game-5.bin", "game-6.bin", "game-7.bin", "game-8.bin", "game-9.bin", "game-10.bin", "game-11.bin", "game-12.bin", "game-13-cotton.bin", "game-14.bin", "game-15.bin", "game-16.bin", "game-17.bin", "game-18.bin", "game-19.bin", "game-20.bin", "game-21.bin", "game-22.bin"][i]+'?v=25322b2c47',{cache:attempt?'reload':'default'});
+   const r=await fetch(["game-0.bin", "game-1.bin", "game-2.bin", "game-3.bin", "game-4.bin", "game-5.bin", "game-6.bin", "game-7.bin", "game-8.bin", "game-9.bin", "game-10.bin", "game-11.bin", "game-12.bin", "game-13.bin", "game-14.bin", "game-15.bin", "game-16.bin", "game-17.bin", "game-18.bin", "game-19.bin", "game-20.bin", "game-21.bin", "game-22.bin", "game-23.bin"][i]+'?v=b768b6145d',{cache:attempt?'reload':'default'});
    if(!r.ok)throw Error();
    const b=await r.arrayBuffer();
-   if(b.byteLength!==[750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 1030046][i])throw Error();
+   if(b.byteLength!==[750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 750000, 281489][i])throw Error();
    return b;
   }catch(err){if(attempt===2)throw err}
  }
